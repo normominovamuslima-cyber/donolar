@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kichkina donolar o'yini</title>
+<style>
+:root{--ink:#2b2a4c;--bg:#fff6e0;--card:#ffffff;--pink:#ff8fab;--sun:#ffc93c;--sky:#6ec6ff;--mint:#5fd3a5}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif}
+#app{max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));text-align:center}
+h1{font-size:28px;margin:8px 0 4px}
+.sub{font-size:16px;margin:0 0 16px;opacity:.75}
+.menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{border:0;border-radius:22px;background:var(--card);padding:14px 8px;font:inherit;color:inherit;cursor:pointer;box-shadow:0 4px 0 rgba(43,42,76,.15)}
+.card:active,.opt:active{transform:translateY(3px);box-shadow:none}
+.card .ic{display:block;font-size:44px;line-height:1.2}
+.card .nm{display:block;font-size:17px;font-weight:700;margin-top:2px}
+.card .st{display:block;font-size:13px;min-height:18px;margin-top:2px}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.back{border:0;background:var(--card);border-radius:16px;padding:10px 16px;font:inherit;font-size:16px;font-weight:700;color:inherit;cursor:pointer;box-shadow:0 3px 0 rgba(43,42,76,.15)}
+.dots{display:flex;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;background:rgba(43,42,76,.15)}
+.dots i.on{background:var(--sun)}
+.q{font-size:28px;font-weight:700;margin:14px 0 6px;min-height:40px}
+.show{font-size:40px;line-height:1.3;min-height:20px;margin-bottom:6px;word-break:break-all}
+.msg{font-size:22px;font-weight:700;min-height:34px;margin-bottom:10px;color:#1f8f66}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.opt{border:0;border-radius:26px;background:var(--card);min-height:120px;padding:8px;font:inherit;font-size:56px;color:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;box-shadow:0 5px 0 rgba(43,42,76,.15)}
+.opt.num{font-size:64px;font-weight:700}
+.dot{display:inline-block;width:76px;height:76px;border-radius:50%}
+.sm{font-size:26px}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.big{font-size:64px;margin:18px 0}
+.go{border:0;border-radius:20px;background:var(--mint);color:#063d2a;font:inherit;font-size:20px;font-weight:700;padding:14px 22px;margin:6px;cursor:pointer;box-shadow:0 4px 0 rgba(43,42,76,.2)}
+.go.alt{background:var(--card);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffc93c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Donolar">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<div id="app"></div>
+<script>
+var $=function(s){return document.querySelector(s)};
+var rnd=function(n){return Math.floor(Math.random()*n)};
+var shuf=function(a){return a.map(function(x){return[Math.random(),x]}).sort(function(p,q){return p[0]-q[0]}).map(function(x){return x[1]})};
+var pickN=function(a,n){return shuf(a).slice(0,n)};
+
+var A=[["🐱","Mushuk","Miyov"],["🐶","It","Vov-vov"],["🐮","Sigir","Mu-mu"],["🐸","Baqa","Kvak-kvak"],["🐑","Qo'y","Me-me"],["🐔","Tovuq","Ko'-ko'"],["🦁","Sher","Grrr"],["🐴","Ot","Iyo-ho'"]];
+var F=[["🍎","Olma"],["🍌","Banan"],["🍇","Uzum"],["🍉","Tarvuz"],["🍓","Qulupnay"],["🍊","Apelsin"],["🍐","Nok"],["🍒","Gilos"]];
+var C=[["#e63946","Qizil"],["#2f80ed","Ko'k"],["#ffc107","Sariq"],["#43a047","Yashil"],["#ff6fa5","Pushti"],["#8e5bd6","Binafsha"],["#ff8a00","Zarg'aldoq"]];
+var S=[["🔵","Doira"],["🟦","Kvadrat"],["🔺","Uchburchak"],["⭐","Yulduz"],["❤️","Yurak"],["🌙","Yarim oy"]];
+var T=[["✈️","Samolyot"],["🚗","Mashina"],["🚲","Velosiped"],["🚢","Kema"],["🚂","Poyezd"],["🚌","Avtobus"]];
+var B=[["👀","Ko'z"],["👂","Quloq"],["👃","Burun"],["👄","Og'iz"],["✋","Qo'l"],["🦶","Oyoq"]];
+var W=[["☀️","Quyosh"],["🌧️","Yomg'ir"],["❄️","Qor"],["🌙","Oy"],["☁️","Bulut"],["🌈","Kamalak"]];
+var G=[["⚽","To'p"],["🧸","Ayiqcha"],["🎈","Shar"],["🪁","Varrak"],["🚂","Poyezd"],["🎁","Sovg'a"]];
+var H=[["🏠","Uy"],["🌳","Daraxt"],["🌸","Gul"],["🚪","Eshik"],["🛏️","Karavot"],["🪑","Stul"]];
+
+function find(pool,qf,col){
+  var o=pickN(pool,4),t=o[rnd(4)];
+  return{q:qf(t[1]),opts:o.map(function(x){return{h:col?'<b class="dot" style="background:'+x[0]+'"></b>':x[0],ok:x===t}})};
+}
+function count(){
+  var n=1+rnd(5),e=F[rnd(F.length)][0],s=[n];
+  while(s.length<3){var v=1+rnd(5);if(s.indexOf(v)<0)s.push(v)}
+  return{q:"Nechta?",show:new Array(n+1).join(e),num:1,opts:shuf(s).map(function(v){return{h:String(v),ok:v===n}})};
+}
+function more(){
+  var a=1+rnd(6),b;do{b=1+rnd(6)}while(b===a);
+  var e=F[rnd(F.length)][0],w=rnd(2)?"ko'p":"kam";
+  function g(n){return'<span class="sm">'+new Array(n+1).join(e)+'</span>'}
+  return{q:"Qaysi birida "+w+"?",opts:[{h:g(a),ok:w==="ko'p"?a>b:a<b},{h:g(b),ok:w==="ko'p"?b>a:b<a}]};
+}
+function size(){
+  var e=A[rnd(A.length)][0],big=rnd(2)===0,f=rnd(2)?"Kattasini":"Kichigini";
+  function g(px){return'<span style="font-size:'+px+'px">'+e+'</span>'}
+  var first=rnd(2);
+  var a=first?g(84):g(34),b=first?g(34):g(84);
+  var want=f==="Kattasini";
+  return{q:f+" top",opts:[{h:a,ok:first?want:!want},{h:b,ok:first?!want:want}]};
+}
+function odd(){
+  var p=pickN(A,2),k=rnd(4),o=[];
+  for(var i=0;i<4;i++)o.push({h:i===k?p[1][0]:p[0][0],ok:i===k});
+  return{q:"Boshqasini top",opts:o};
+}
+function sound(){
+  var o=pickN(A,4),t=o[rnd(4)];
+  return{q:"«"+t[2]+"» kim?",opts:o.map(function(x){return{h:x[0],ok:x===t}})};
+}
+function digit(){
+  var o=pickN([1,2,3,4,5,6,7,8,9],4),t=o[rnd(4)];
+  return{q:t+" raqamini top",num:1,opts:o.map(function(x){return{h:String(x),ok:x===t}})};
+}
+
+var SECS=[
+{n:"Ranglar",i:"🎨",g:function(){return find(C,function(t){return t+" rangni top"},1)}},
+{n:"Hayvonlar",i:"🐶",g:function(){return find(A,function(t){return t+" qani?"})}},
+{n:"Mevalar",i:"🍎",g:function(){return find(F,function(t){return t+" qani?"})}},
+{n:"Sanash",i:"🔢",g:count},
+{n:"Shakllar",i:"⭐",g:function(){return find(S,function(t){return t+" qani?"})}},
+{n:"Katta-kichik",i:"🐘",g:size},
+{n:"Boshqasini top",i:"🕵️",g:odd},
+{n:"Kim aytdi?",i:"🔊",g:sound},
+{n:"Transport",i:"🚗",g:function(){return find(T,function(t){return t+" qani?"})}},
+{n:"Tana a'zolari",i:"🙂",g:function(){return find(B,function(t){return t+" qani?"})}},
+{n:"Osmon",i:"🌈",g:function(){return find(W,function(t){return t+" qani?"})}},
+{n:"Ko'p-kam",i:"⚖️",g:more},
+{n:"Raqamlar",i:"7️⃣",g:digit},
+{n:"O'yinchoqlar",i:"🧸",g:function(){return find(G,function(t){return t+" qani?"})}},
+{n:"Uy-joy",i:"🏠",g:function(){return find(H,function(t){return t+" qani?"})}}
+];
+
+var best=[];
+try{best=JSON.parse(localStorage.getItem("bolalar_best")||"[]")}catch(e){}
+var cur=0,round=0,good=0,tried=false,locked=false,r=null,ROUNDS=5;
+function save(){try{localStorage.setItem("bolalar_best",JSON.stringify(best))}catch(e){}}
+function stars(n){return n?new Array(n+1).join("⭐"):""}
+
+function menu(){
+  var h='<h1>Kichkina donolar</h1><p class="sub">Bo\'limni tanlang</p><div class="menu">';
+  SECS.forEach(function(s,k){
+    h+='<button class="card" data-k="'+k+'"><span class="ic">'+s.i+'</span><span class="nm">'+s.n+'</span><span class="st">'+stars(best[k]||0)+'</span></button>';
+  });
+  $("#app").innerHTML=h+'</div>';
+  document.querySelectorAll(".card").forEach(function(b){b.onclick=function(){play(+b.dataset.k)}});
+}
+function play(k){cur=k;round=0;good=0;show()}
+function show(){
+  r=SECS[cur].g();tried=false;locked=false;
+  var d="";for(var i=0;i<ROUNDS;i++)d+='<i class="'+(i<round?"on":"")+'"></i>';
+  var h='<div class="bar"><button class="back" id="bk">‹ Orqaga</button><div class="dots">'+d+'</div></div>';
+  h+='<div class="q">'+r.q+'</div><div class="show">'+(r.show||"")+'</div><div class="msg" id="m"></div><div class="opts">';
+  r.opts.forEach(function(o,i){h+='<button class="opt'+(r.num?" num":"")+'" data-i="'+i+'">'+o.h+'</button>'});
+  $("#app").innerHTML=h+'</div>';
+  $("#bk").onclick=menu;
+  document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){pick(b)}});
+}
+function pick(b){
+  if(locked)return;
+  var o=r.opts[+b.dataset.i],m=$("#m");
+  if(o.ok){
+    locked=true;if(!tried)good++;
+    m.textContent="Barakalla! 🎉";
+    setTimeout(function(){round++;round>=ROUNDS?done():show()},1100);
+  }else{
+    tried=true;m.textContent="Yana urinib ko'r 🙂";m.style.color="#b45309";
+    b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+  }
+}
+function done(){
+  best[cur]=Math.max(best[cur]||0,good);save();
+  $("#app").innerHTML='<div class="q">Juda yaxshi! 🎉</div><div class="big">'+(good?stars(good):"👏")+'</div><button class="go" id="again">Yana o\'ynash</button><button class="go alt" id="mn">Bo\'limlar</button>';
+  $("#again").onclick=function(){play(cur)};
+  $("#mn").onclick=menu;
+}
+menu();
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
