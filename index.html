@@ -185,9 +185,47 @@ var VOI=null;
 function pickVoice(){var v=window.speechSynthesis?speechSynthesis.getVoices():[];VOI=null;["uz","tr","az"].some(function(p){var m=v.filter(function(x){return x.lang&&x.lang.toLowerCase().replace("_","-").indexOf(p)===0});if(m.length){VOI=m[0];return true}})}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function trk(t){return t.replace(/o'/gi,"o").replace(/g'/gi,"ğ").replace(/sh/gi,"ş").replace(/ch/gi,"ç").replace(/q/gi,"k").replace(/x/gi,"h").replace(/'/g,"")}
-function say(t,cut){if(muted||!window.speechSynthesis||!VOI||!t)return;if(cut)speechSynthesis.cancel();var tx=VOI.lang.toLowerCase().indexOf("tr")===0?trk(t):t;var u=new SpeechSynthesisUtterance(tx);u.voice=VOI;u.lang=VOI.lang;u.rate=.85;u.pitch=1.2;speechSynthesis.speak(u)}
+var CL={},DB=null,ri=0,rcing=false,mr=null;
+function dbo(cb){if(DB)return cb(DB);try{var q=indexedDB.open("bolalar_ovoz",1);q.onupgradeneeded=function(){q.result.createObjectStore("c")};q.onsuccess=function(){DB=q.result;cb(DB)};q.onerror=function(){cb(null)}}catch(e){cb(null)}}
+dbo(function(d){if(!d)return;var c=d.transaction("c").objectStore("c").openCursor();c.onsuccess=function(){var x=c.result;if(x){CL[x.key]=URL.createObjectURL(x.value);x["continue"]()}}});
+var WORDS=(function(){var o={};[A,F,C,S,T,B,W,G,H].forEach(function(p){p.forEach(function(x){o[x[1]]=1})});UZN.slice(1).forEach(function(x){o[x]=1});["Katta","Kichik","qani?","rangni top","raqamini top","Nechta?","Kattasini top","Kichigini top","Boshqasini top","Qaysi birida ko'p?","Qaysi birida kam?","Kim aytdi?","Barakalla!","Yana urinib ko'r","Barakalla! Juda yaxshi!"].forEach(function(x){o[x]=1});return Object.keys(o)})();
+var KEYS=WORDS.slice().sort(function(a,b){return b.length-a.length});
+function parts(t){var o=[],s=t.toLowerCase().replace(/’/g,"'").trim();while(s){var k=null;for(var i=0;i<KEYS.length;i++){if(s.indexOf(KEYS[i].toLowerCase())===0){k=KEYS[i];break}}if(!k)return null;o.push(k);s=s.slice(k.length).trim()}return o}
+var Qs=[],busy=false,tk=0,curA=null;
+function stopS(){tk++;Qs=[];busy=false;if(curA){curA.pause();curA=null}if(window.speechSynthesis)speechSynthesis.cancel()}
+function runQ(){
+  if(busy||!Qs.length)return;
+  var it=Qs.shift(),my=tk,d=false;busy=true;
+  var nx=function(){if(d||my!==tk)return;d=true;busy=false;runQ()};
+  if(CL[it]){var a=new Audio(CL[it]);curA=a;a.onended=nx;a.onerror=nx;var p=a.play();if(p&&p.catch)p.catch(nx);setTimeout(nx,6000)}
+  else if(window.speechSynthesis&&VOI){var tx=VOI.lang.toLowerCase().indexOf("tr")===0?trk(it):it;var u=new SpeechSynthesisUtterance(tx);u.voice=VOI;u.lang=VOI.lang;u.rate=.85;u.pitch=1.2;u.onend=nx;u.onerror=nx;speechSynthesis.speak(u);setTimeout(nx,5000)}
+  else nx();
+}
+function say(t,cut){if(muted||!t)return;if(cut)stopS();var ps=parts(t.replace(/\d/g,function(x){return UZN[x]}));(ps||[t]).forEach(function(p){Qs.push(p)});runQ()}
+function firstU(){ri=0;for(var i=0;i<WORDS.length;i++)if(!CL[WORDS[i]]){ri=i;break}}
+function nextU(){for(var i=1;i<=WORDS.length;i++){var j=(ri+i)%WORDS.length;if(!CL[WORDS[j]]){ri=j;return}}ri=(ri+1)%WORDS.length}
+function recScreen(){
+  stopS();rcing=false;
+  var k=WORDS[ri],n=WORDS.filter(function(w){return CL[w]}).length;
+  $("#app").innerHTML='<div class="bar"><button class="back" id="bk">‹ Orqaga</button><b>'+n+' / '+WORDS.length+'</b></div><p class="sub">Aniq va sekin ayting. Tugmani bosing, so\'zni ayting, yana bosing.</p><div class="q" style="font-size:42px;min-height:60px">'+k+'</div><div class="msg" id="m">'+(CL[k]?"Yozilgan ✓":"Hali yozilmagan")+'</div><div><button class="go alt" id="pv">‹</button><button class="go" id="rb">🎙️ Yozish</button><button class="go alt" id="nx">›</button></div><div><button class="go alt" id="pl">▶ Tinglash</button></div>';
+  var m=$("#m"),rb=$("#rb");
+  $("#bk").onclick=function(){if(mr&&rcing){mr.onstop=null;try{mr.stop();mr.stream.getTracks().forEach(function(t){t.stop()})}catch(e){}}rcing=false;menu()};
+  $("#pv").onclick=function(){ri=(ri+WORDS.length-1)%WORDS.length;recScreen()};
+  $("#nx").onclick=function(){ri=(ri+1)%WORDS.length;recScreen()};
+  $("#pl").onclick=function(){if(CL[k]){stopS();Qs.push(k);runQ()}else m.textContent="Avval yozing"};
+  rb.onclick=function(){
+    if(rcing){mr.stop();return}
+    if(!window.MediaRecorder||!navigator.mediaDevices){m.textContent="Bu brauzer yozishni qo'llamaydi";return}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+      var ch=[];mr=new MediaRecorder(st);
+      mr.ondataavailable=function(e){if(e.data&&e.data.size)ch.push(e.data)};
+      mr.onstop=function(){st.getTracks().forEach(function(t){t.stop()});rcing=false;var bl=new Blob(ch,{type:mr.mimeType||"audio/webm"});if(bl.size<1500){recScreen();return}CL[k]=URL.createObjectURL(bl);dbo(function(d){if(d)d.transaction("c","readwrite").objectStore("c").put(bl,k)});nextU();recScreen()};
+      mr.start();rcing=true;rb.textContent="■ To'xtatish";m.textContent="Ayting…"
+    }).catch(function(){m.textContent="Mikrofonga ruxsat bering"})
+  };
+}
 function flash(){var f=$("#fl");f.classList.remove("on");void f.offsetWidth;f.classList.add("on")}
-function speakQ(){if(r.qs&&SFX[r.qs])setTimeout(SFX[r.qs],200);say(r.q.replace(/[«»]/g,""),1)}
+function speakQ(){if(r.qs&&SFX[r.qs])setTimeout(SFX[r.qs],200);say(r.qs?"Kim aytdi?":r.q.replace(/[«»]/g,""),1)}
 var best=[];
 try{best=JSON.parse(localStorage.getItem("bolalar_best")||"[]")}catch(e){}
 var cur=0,round=0,good=0,tried=false,locked=false,r=null,ROUNDS=5;
@@ -195,14 +233,15 @@ function save(){try{localStorage.setItem("bolalar_best",JSON.stringify(best))}ca
 function stars(n){return n?new Array(n+1).join("⭐"):""}
 
 function menu(){
-  var h='<h1>Kichkina donolar</h1><p class="sub">Bo\'limni tanlang</p><div class="tb">'+THEMES.map(function(t){return'<button class="th'+(theme===t[0]?' sel':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join("")+'<button class="th" id="mu" aria-label="Ovoz">'+(muted?"🔇":"🔊")+'</button></div><div class="menu">';
+  var h='<h1>Kichkina donolar</h1><p class="sub">Bo\'limni tanlang</p><div class="tb">'+THEMES.map(function(t){return'<button class="th'+(theme===t[0]?' sel':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>'}).join("")+'<button class="th" id="mu" aria-label="Ovoz">'+(muted?"🔇":"🔊")+'</button><button class="th" id="rc">🎙️ Ovoz yozish</button></div><div class="menu">';
   SECS.forEach(function(s,k){
     h+='<button class="card" data-k="'+k+'"><span class="ic">'+s.i+'</span><span class="nm">'+s.n+'</span><span class="st">'+stars(best[k]||0)+'</span></button>';
   });
   $("#app").innerHTML=h+'</div>';
   document.querySelectorAll(".card").forEach(function(b){b.onclick=function(){play(+b.dataset.k)}});
   document.querySelectorAll(".th[data-t]").forEach(function(b){b.onclick=function(){theme=b.dataset.t;document.documentElement.setAttribute("data-theme",theme);try{localStorage.setItem("bolalar_theme",theme)}catch(e){}menu()}});
-  $("#mu").onclick=function(){muted=!muted;try{localStorage.setItem("bolalar_mute",muted?"1":"0")}catch(e){}if(window.speechSynthesis)speechSynthesis.cancel();menu();if(!muted)SFX.ok()};
+  $("#mu").onclick=function(){muted=!muted;try{localStorage.setItem("bolalar_mute",muted?"1":"0")}catch(e){}stopS();menu();if(!muted)SFX.ok()};
+  $("#rc").onclick=function(){firstU();recScreen()};
 }
 function play(k){cur=k;round=0;good=0;show()}
 function show(){
@@ -212,7 +251,7 @@ function show(){
   h+='<div class="q">'+r.q+'</div><div class="show">'+(r.show||"")+'</div><div class="msg" id="m"></div><div class="opts">';
   r.opts.forEach(function(o,i){h+='<button class="opt'+(r.num?" num":"")+'" data-i="'+i+'">'+o.h+'</button>'});
   $("#app").innerHTML=h+'</div>';
-  $("#bk").onclick=function(){if(window.speechSynthesis)speechSynthesis.cancel();menu()};$("#rp").onclick=speakQ;speakQ();
+  $("#bk").onclick=function(){stopS();menu()};$("#rp").onclick=speakQ;speakQ();
   document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){pick(b)}});
 }
 function pick(b){
