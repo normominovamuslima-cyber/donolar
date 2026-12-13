@@ -1,6 +1,6 @@
 {
- "name": "Kichkina donolar",
- "short_name": "Donolar",
+ "name": "O'yinlar to'plami",
+ "short_name": "O'yinlar",
  "lang": "uz",
  "start_url": "./index.html",
  "scope": "./",
